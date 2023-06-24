@@ -1,5 +1,6 @@
 # Reference
 - [OAuth 2.0 개념과 동작원리](https://hudi.blog/oauth-2.0/)
+- [[Spring boot] Spring boot Security로 시작해보는 인증](https://blog.neonkid.xyz/236)
 
 # Overview
 - 사용자는 제 3의 서버를 통해서 Google, FaceBook, Twitter 같은 곳의 서비스를 이용하기 위해 ID/PWD를 줄 수 있을까? 보안적으로 매우 불안할 것이다.
@@ -86,7 +87,7 @@ grant_type=authorization_code
 ```
 - Authorization Code, Access Token의 교환은 token endpoint에서 이뤄진다.
 - 위는 Access Token을 받기위한 HTTP 요청의 예시이며, applcation/x-www-form-urlencoded 형식에 맞춰 전달해야된다.
-- ```grant_type``` : ***항상 authorization_code로 설정***되어야된다.
+- ```grant_type``` : ***항상 authorization_code로 설정***되어야된다. (사실 타입이 4가지정도 있다. 자주 사용되는 탕비이 Authorization Code Grant Type인 것이다.)
 - ```code``` : 발급 받은 Authorization Code
 - ```redirect_uri``` : Redirect URI
 - ```client_secret``` : Client Secret이 발급된 경우, 포함하여 요청해야된다. RFC 표준상 필수는 아니다.
@@ -97,3 +98,9 @@ grant_type=authorization_code
 ## 10 - 13 Access Token으로 리소스 접근
 - 이후 Resource Owner가 Resource Server의 리소스가 필요한 기능에대해 Client에 요청하면, 발급 받아 저장해둔 Resource Owner의 Access Token을 사용해 제한된 리소스에 접근하고, Resource Owner에게 서비스를 제공한다.
 
+# Authorization Code가 필요한 이유
+- Authorization Code를 발급받고 Access Token을 획득하는 과정이 있는 이유는 Client가 직접 받으려면 URL 자체에 실어서 보낸 방법만 존재하여 브라우저에서 데이터가 곧바로 노출되기 때문이다.
+- Access Token은 노출되어서는 안되는 데이터이므로 Authorization Code를 사용해 교환하는 것이다.
+- 통상 Redirect URL을 프론트 엔드 주소로 설정하여 Authorization Code가 전달되고, Authorization Code는 프론트엔드에서 백엔드로 전달된다.
+- 비로소 백엔드는 Authorization Server의 token endpoint로 요청해 Access Token을 발급받는다.
+  - 이는 백엔드 Application과 OAuth 서비스의 Back-channel로 전송되므로 Access Token을 가로챌 수 없게 된다.
