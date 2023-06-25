@@ -6,6 +6,7 @@
 
 # Reference
 - [직접 만들어보며 이해하는 JWT](https://hudi.blog/self-made-jwt/)
+- [JSON Web Token / JWT Raw Implementation in Python3](https://injaelee.medium.com/json-web-token-jwt-raw-implementation-in-python3-e6df3907b8c6)
 
 # Overview
 
