@@ -109,23 +109,29 @@ HMACSHA256(
   - 레인보우 테이블 기법의 해킹을 어렵게하기 위해 원문과 함께 Secret key를 더해 해싱하는 것이다.
 
 # Practice
-```python
+```python3
+from typing import Union
 import hashlib
+import hmac
 import base64
 import json
-import hmac
+
 
 """
 Reference : https://webisfree.com/2020-11-07/python-base64-%EC%9D%B8%EC%BD%94%EB%94%A9-%EB%94%94%EC%BD%94%EB%94%A9-%EB%B3%80%ED%99%98-%EB%B0%A9%EB%B2%95
 """
 
 
-def convert_to_base64(data: dict) -> str:
+def convert_to_base64(data: Union[str, dict]) -> str:
     # Python에서 base64로 인코딩하려면 str type을 bytes type으로 인코딩, 디코딩하는 과정이 필요하다.
-    data = json.dumps(data).encode("ascii") if type(data) == dict else data
+    try:
+        data = json.dumps(data).encode("ascii")
+    except TypeError:
+        pass
+
     data = base64.urlsafe_b64encode(data)
     data = data.decode("ascii")
-    data = data.replace("=", "")
+    data = data.strip("=")
     return data
 
 
