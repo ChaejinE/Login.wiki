@@ -61,13 +61,13 @@
 
 ### Registered Claim
 - JWT 사양에 이미 정의된 Claim. 7개가있다.
-- iss: issuer, Token 발급자
-- sub: subject, Token Title
-- aud: Audience, Token 대상자
-- exp: Expiration Time, Token 만료 시각 (Numeric Data 형식)
-- nbf: Not Before, Token 활성 시각으로 이 시각 전에는 유효하지 않는다. (Numeric Data 형식)
-- iat: Issued At, Token 발급 시각 (Numeric Data 형식)
-- jti: JWT ID, JWT 식별자
+- ```iss```: issuer, Token 발급자
+- ```sub```: subject, Token Title
+- ```aud```: Audience, Token 대상자
+- ```exp```: Expiration Time, Token 만료 시각 (Numeric Data 형식)
+- ```nbf```: Not Before, Token 활성 시각으로 이 시각 전에는 유효하지 않는다. (Numeric Data 형식)
+- ```iat```: Issued At, Token 발급 시각 (Numeric Data 형식)
+- ```jti```: JWT ID, JWT 식별자
 
 ## Public Claim
 - 사람들에 의해 정의되는 Claim. 충돌 방지를 위해 URI 형태로 이름을 짓거나 [IANA JSON Web Token Claims Registry](https://www.iana.org/assignments/jwt/jwt.xhtml) 라는 곳에 직접 Claim을 등록해야된다.
@@ -93,4 +93,76 @@
 }
 ```
 
-# z
+# Signature
+- Signature를 통해 서버는 Header, Payload가 변조되었는지 그 무결성을 검증하고 보장할 수 있다.
+
+```
+HMACSHA256(
+  base64UrlEncode(header) + "." +
+  base64UrlEncode(payload),
+  secret)
+```
+- HMAC SHA256을 사용한 Signature 생성 pseudo-code 이다.
+- 인코딩된 header, payload를 ```.```으로 이어 붙인 것을 sha256 알고리즘으로 HMAC으로 암호화한다.
+- 이 또한 base64로 표현하여야한다. (base64시 생성되는 Padding은 제거한다.)
+- HMAC(Keyed_hash Message Authentication Code) : 메시지 인증 코드(MAC)의 한 유형으로, 특정 key와 함께 특정 메시지를 hash로 만드는 암호화 방식이다.
+  - 레인보우 테이블 기법의 해킹을 어렵게하기 위해 원문과 함께 Secret key를 더해 해싱하는 것이다.
+
+# Practice
+```python
+import hashlib
+import base64
+import json
+import hmac
+
+"""
+Reference : https://webisfree.com/2020-11-07/python-base64-%EC%9D%B8%EC%BD%94%EB%94%A9-%EB%94%94%EC%BD%94%EB%94%A9-%EB%B3%80%ED%99%98-%EB%B0%A9%EB%B2%95
+"""
+
+
+def convert_to_base64(data: dict) -> str:
+    # Python에서 base64로 인코딩하려면 str type을 bytes type으로 인코딩, 디코딩하는 과정이 필요하다.
+    data = json.dumps(data).encode("ascii") if type(data) == dict else data
+    data = base64.urlsafe_b64encode(data)
+    data = data.decode("ascii")
+    data = data.replace("=", "")
+    return data
+
+
+def convert_base64to_origin(data: str):
+    data = base64.urlsafe_b64decode(data)
+    data = data.decode("ascii")
+    return data
+
+
+def generate_signature(header: str, payload: str, secret_key: bytes) -> str:
+    data = f"{header}.{payload}"
+    data = hmac.new(
+        key=secret_key, msg=data.encode("ascii"), digestmod=hashlib.sha256
+    ).digest()
+    data = convert_to_base64(data)
+    return data
+
+
+def generate_jwt(header: str, payload: str, signature: str):
+    return f"{header}.{payload}.{signature}"
+
+
+header = {
+    "alg": "HS256",
+    "typ": "JWT",
+}
+
+payload = {
+    "email": "myjwt@gmail.com",
+    "name": "cjlotto",
+    "isAdmin": True,
+}
+
+header = convert_to_base64(header)
+payload = convert_to_base64(payload)
+secret_key = b"secret_key"
+signature = generate_signature(header, payload, secret_key)
+jwt = generate_jwt(header, payload, signature)
+print(jwt)
+```
