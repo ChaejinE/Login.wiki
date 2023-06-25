@@ -2,6 +2,7 @@
 1. [☑️ JWT](#JWT)
 2. [☑️ Server 기반 인증, Token 기반 인증](#Server-기반-인증과-Token-기반-인증)
 3. [☑️ JWT 구조](#JWT-구조)
+4. [☑️ Practice](#Practice)
 ---
 
 # Reference
