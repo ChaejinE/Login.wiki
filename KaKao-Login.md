@@ -49,3 +49,5 @@ const kakao_url = "https://kauth.kakao.com/oauth/authorize?response_type=code&cl
 </div>
 
 6-2. Backend 에서 인가 페이지 가기
+- redirect_url을 axios로 전달받아 db에서 client_id와 결합해 Redirect를 return 하였으나 CORS 에러가 발생했다.
+- [이 내용](https://devtalk.kakao.com/t/topic/126926)을 참고해보니, axios로는 인가코드요청(authorize)은 카카오측 페이지 이동 후, 리다이렉트 하므로 요청이 불가능한 것으로 판단되었다.
