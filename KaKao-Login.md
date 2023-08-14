@@ -31,4 +31,21 @@
 
 </div>
 
-6. 
+6-1. Frontend 에서 인가 페이지 가기
+```js
+const kakao_url = "https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${REST_KEY}&redirect_uri=http://localhost:3000"
+
+...
+
+<button onClick={() => { window.location.href = kakao_url; }} className="btn btn-outline-light btn-lg px-5">KaKao</button>
+```
+
+<div align="center">
+
+<img width="493" alt="image" src="https://github.com/ChaejinE/Login/assets/69780812/9f294f3f-83a8-421c-947c-ffad2311bfde">
+
+<img width="549" alt="image" src="https://github.com/ChaejinE/Login/assets/69780812/3fee9b4b-fb99-4fce-bae6-1af63d3e6e5f">
+
+</div>
+
+6-2. Backend 에서 인가 페이지 가기
